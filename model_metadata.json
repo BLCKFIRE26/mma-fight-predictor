@@ -1,0 +1,21 @@
+{
+  "model_name": "Random Forest",
+  "accuracy": 0.5833333333333334,
+  "features": [
+    "wins_diff",
+    "losses_diff",
+    "win_rate_diff",
+    "height_diff",
+    "reach_diff",
+    "striking_acc_diff",
+    "takedown_acc_diff",
+    "sub_avg_diff",
+    "fighter1_wins",
+    "fighter1_win_rate",
+    "fighter1_striking_acc",
+    "fighter2_wins",
+    "fighter2_win_rate",
+    "fighter2_striking_acc"
+  ],
+  "n_features": 14
+}

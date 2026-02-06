@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMA Fight Predictor - AI-Powered UFC Predictions</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .fighter-card {
+            transition: all 0.3s ease;
+        }
+        
+        .fighter-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .winner-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.8); }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const API_URL = 'http://localhost:5000/api';
+
+        function App() {
+            const [fighters, setFighters] = useState([]);
+            const [fighter1, setFighter1] = useState('');
+            const [fighter2, setFighter2] = useState('');
+            const [prediction, setPrediction] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+
+            useEffect(() => {
+                fetchFighters();
+            }, []);
+
+            const fetchFighters = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/fighters`);
+                    const data = await response.json();
+                    setFighters(data.fighters);
+                } catch (err) {
+                    console.error('Error fetching fighters:', err);
+                }
+            };
+
+            const predictFight = async () => {
+                if (!fighter1 || !fighter2) {
+                    setError('Please select both fighters');
+                    return;
+                }
+
+                if (fighter1 === fighter2) {
+                    setError('Please select two different fighters');
+                    return;
+                }
+
+                setLoading(true);
+                setError('');
+                setPrediction(null);
+
+                try {
+                    const response = await fetch(`${API_URL}/predict`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fighter1, fighter2 })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        setPrediction(data);
+                    } else {
+                        setError(data.error || 'Prediction failed');
+                    }
+                } catch (err) {
+                    setError('Failed to connect to prediction API');
+                    console.error(err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const resetPrediction = () => {
+                setPrediction(null);
+                setFighter1('');
+                setFighter2('');
+                setError('');
+            };
+
+            return (
+                <div className="min-h-screen py-8 px-4">
+                    <div className="max-w-6xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-12">
+                            <h1 className="text-5xl font-bold text-white mb-4">
+                                🥊 MMA Fight Predictor
+                            </h1>
+                            <p className="text-xl text-white/90">
+                                AI-Powered UFC Fight Outcome Predictions
+                            </p>
+                            <p className="text-sm text-white/70 mt-2">
+                                Machine Learning Model • Random Forest Classifier • 58% Accuracy
+                            </p>
+                        </div>
+
+                        {/* Fighter Selection */}
+                        {!prediction && (
+                            <div className="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+                                <h2 className="text-2xl font-bold gradient-text mb-6">
+                                    Select Fighters
+                                </h2>
+                                
+                                <div className="grid md:grid-cols-2 gap-6 mb-6">
+                                    {/* Fighter 1 */}
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Fighter 1 (Red Corner)
+                                        </label>
+                                        <select
+                                            value={fighter1}
+                                            onChange={(e) => setFighter1(e.target.value)}
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:ring focus:ring-purple-200 transition"
+                                        >
+                                            <option value="">-- Select Fighter --</option>
+                                            {fighters.map((f) => (
+                                                <option key={f.name} value={f.name}>
+                                                    {f.name} ({f.wins}-{f.losses})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    {/* Fighter 2 */}
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Fighter 2 (Blue Corner)
+                                        </label>
+                                        <select
+                                            value={fighter2}
+                                            onChange={(e) => setFighter2(e.target.value)}
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:ring focus:ring-purple-200 transition"
+                                        >
+                                            <option value="">-- Select Fighter --</option>
+                                            {fighters.map((f) => (
+                                                <option key={f.name} value={f.name}>
+                                                    {f.name} ({f.wins}-{f.losses})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {error && (
+                                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+                                        {error}
+                                    </div>
+                                )}
+
+                                <button
+                                    onClick={predictFight}
+                                    disabled={loading || !fighter1 || !fighter2}
+                                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-4 px-6 rounded-lg hover:from-purple-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition transform hover:scale-105"
+                                >
+                                    {loading ? 'Analyzing Fight...' : 'Predict Fight Outcome 🔮'}
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Prediction Results */}
+                        {prediction && (
+                            <div className="space-y-6">
+                                {/* Winner Banner */}
+                                <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl shadow-2xl p-8 text-center winner-glow">
+                                    <h2 className="text-3xl font-bold mb-2">
+                                        🏆 PREDICTED WINNER
+                                    </h2>
+                                    <p className="text-5xl font-extrabold mb-4">
+                                        {prediction.prediction.winner}
+                                    </p>
+                                    <p className="text-xl opacity-90">
+                                        {prediction.prediction.analysis}
+                                    </p>
+                                </div>
+
+                                {/* Fighter Stats Comparison */}
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    {/* Fighter 1 Card */}
+                                    <FighterCard 
+                                        fighter={prediction.fighter1}
+                                        isWinner={prediction.prediction.winner === prediction.fighter1.name}
+                                        corner="RED"
+                                    />
+
+                                    {/* Fighter 2 Card */}
+                                    <FighterCard 
+                                        fighter={prediction.fighter2}
+                                        isWinner={prediction.prediction.winner === prediction.fighter2.name}
+                                        corner="BLUE"
+                                    />
+                                </div>
+
+                                {/* Key Factors */}
+                                <div className="bg-white rounded-2xl shadow-2xl p-8">
+                                    <h3 className="text-2xl font-bold gradient-text mb-4">
+                                        📊 Key Analysis Factors
+                                    </h3>
+                                    <ul className="space-y-2">
+                                        {prediction.key_factors.map((factor, idx) => (
+                                            <li key={idx} className="flex items-start">
+                                                <span className="text-purple-600 mr-2">▸</span>
+                                                <span className="text-gray-700">{factor}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                {/* Reset Button */}
+                                <button
+                                    onClick={resetPrediction}
+                                    className="w-full bg-gray-600 text-white font-bold py-4 px-6 rounded-lg hover:bg-gray-700 transition"
+                                >
+                                    Predict Another Fight
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Footer */}
+                        <div className="text-center mt-12 text-white/70 text-sm">
+                            <p>Built by Justin Boyde • Machine Learning Project</p>
+                            <p className="mt-1">Model: Random Forest • Features: 14 • Training Data: 300 fights</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function FighterCard({ fighter, isWinner, corner }) {
+            return (
+                <div className={`bg-white rounded-2xl shadow-2xl p-6 fighter-card ${isWinner ? 'ring-4 ring-green-500' : ''}`}>
+                    <div className="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 className="text-2xl font-bold text-gray-800">
+                                {fighter.name}
+                            </h3>
+                            <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold mt-2 ${corner === 'RED' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
+                                {corner} CORNER
+                            </span>
+                        </div>
+                        {isWinner && (
+                            <span className="text-4xl">🏆</span>
+                        )}
+                    </div>
+
+                    <div className="mb-6">
+                        <div className="flex justify-between items-center mb-2">
+                            <span className="text-sm font-semibold text-gray-600">Win Probability</span>
+                            <span className="text-sm font-bold text-gray-800">
+                                {(fighter.win_probability * 100).toFixed(1)}%
+                            </span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-3">
+                            <div
+                                className={`h-3 rounded-full ${isWinner ? 'bg-green-500' : 'bg-gray-400'}`}
+                                style={{ width: `${fighter.win_probability * 100}%` }}
+                            ></div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-3">
+                        <StatRow label="Record" value={fighter.stats.record} />
+                        <StatRow label="Win Rate" value={fighter.stats.win_rate} />
+                        <StatRow label="Height" value={fighter.stats.height} />
+                        <StatRow label="Reach" value={fighter.stats.reach} />
+                        <StatRow label="Striking Accuracy" value={fighter.stats.striking_accuracy} />
+                        <StatRow label="Takedown Accuracy" value={fighter.stats.takedown_accuracy} />
+                    </div>
+                </div>
+            );
+        }
+
+        function StatRow({ label, value }) {
+            return (
+                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">{label}</span>
+                    <span className="text-sm font-semibold text-gray-800">{value}</span>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
