@@ -1,147 +1,97 @@
 # 🥊 MMA Fight Predictor
 
-An AI-powered web application that predicts UFC fight outcomes using machine learning. Built with Python (scikit-learn), Flask, and React.
+AI-powered UFC fight predictor using machine learning to analyze fighter stats and predict outcomes.
 
 ![Project Status](https://img.shields.io/badge/status-active-success.svg)
 ![ML Model](https://img.shields.io/badge/model-Random%20Forest-blue.svg)
 ![Accuracy](https://img.shields.io/badge/accuracy-58.3%25-yellow.svg)
 
-## 🎯 Project Overview
+## What It Does
 
-This application uses machine learning to predict the outcome of UFC fights based on fighter statistics including:
-- Fight records (wins/losses)
-- Physical attributes (height, reach)
-- Fighting style metrics (striking accuracy, takedown accuracy, submission rate)
-- Historical performance data
+Predicts UFC fight outcomes based on fighter statistics like win/loss records, physical attributes (height, reach), and fighting style metrics (striking accuracy, takedown accuracy, submissions). 
 
-### Why This Project?
+The app uses a Random Forest classifier trained on historical fight data to give win probabilities for each fighter, plus an analysis of key factors that might influence the fight.
 
-As a software engineer returning to tech after pursuing professional MMA, I wanted to combine my two worlds into a practical machine learning application. This project demonstrates:
+## Why I Built This
 
-- **End-to-end ML pipeline**: Data collection → Model training → Deployment
-- **Full-stack development**: Python backend + React frontend
-- **Real-world application**: Solves an actual prediction problem
-- **Domain expertise**: Understanding of MMA statistics and what matters in fights
+I train MMA and work in tech, so this was a fun way to combine both worlds. I wanted to see if I could build something that actually works end-to-end—from collecting data to training a model to deploying a working web app. Plus, I've always been curious about what stats actually matter when predicting fights.
 
-## 🚀 Features
+## Tech Stack
 
-- **40 UFC Fighters**: Real fighter statistics from top contenders
-- **ML-Powered Predictions**: Random Forest classifier with 58.3% accuracy
-- **Interactive UI**: Clean, modern React interface
-- **Detailed Analysis**: Win probabilities and key factors affecting the outcome
-- **REST API**: Flask backend for scalable predictions
+**Backend:**
+- Python (scikit-learn, pandas, Flask)
+- Random Forest ML model
+- REST API
 
-## 📊 Technical Stack
+**Frontend:**
+- React
+- Tailwind CSS
 
-### Backend
-- **Python 3.12**
-- **scikit-learn**: Machine learning model (Random Forest Classifier)
-- **pandas/numpy**: Data manipulation
-- **Flask**: REST API
-- **joblib**: Model serialization
+**Data:**
+- 40 UFC fighters with real stats
+- 300+ synthetic fight records for training
 
-### Frontend
-- **React 18**: UI framework
-- **Tailwind CSS**: Styling
-- **Fetch API**: Backend communication
+## How to Run It
 
-### Machine Learning
-- **Model**: Random Forest Classifier
-- **Features**: 14 comparative features (win rate differential, reach advantage, etc.)
-- **Training Data**: 300 synthetic fight records
-- **Accuracy**: 58.3% on test set
+### Installation
 
-## 🏗️ Project Structure
-
-```
-mma-fight-predictor/
-├── scraper.py              # Data collection and dataset generation
-├── train_model.py          # ML model training and evaluation
-├── api.py                  # Flask REST API
-├── index.html              # React frontend application
-├── requirements.txt        # Python dependencies
-├── fighters_data.csv       # Fighter statistics dataset
-├── fights_data.csv         # Historical fight data for training
-├── fight_predictor_model.pkl    # Trained ML model
-├── scaler.pkl              # Feature scaler
-└── model_metadata.json     # Model metadata and performance metrics
-```
-
-## 🔧 Installation & Setup
-
-### Prerequisites
-- Python 3.8+
-- pip
-
-### 1. Clone the Repository
 ```bash
+# Clone the repo
 git clone https://github.com/BLCKFIRE26/mma-fight-predictor.git
 cd mma-fight-predictor
-```
 
-### 2. Install Dependencies
-```bash
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-### 3. Generate Data and Train Model
-```bash
-# Generate fighter and fight datasets
-python scraper.py
+### Start the API
 
-# Train the ML model
-python train_model.py
-```
-
-### 4. Start the API Server
 ```bash
 python api.py
 ```
-The API will run on `http://localhost:5000`
 
-### 5. Open the Frontend
+The API runs on `http://localhost:5000`
+
+### Open the Frontend
+
+Just open `index.html` in your browser, or run a simple HTTP server:
+
 ```bash
-# Simply open index.html in your browser, or use a simple HTTP server:
 python -m http.server 8000
 ```
-Navigate to `http://localhost:8000`
 
-## 📖 API Documentation
+Then go to `http://localhost:8000`
 
-### GET `/api/health`
-Health check endpoint
+### Test It
 
-**Response:**
-```json
-{
-  "status": "healthy",
-  "model": "Random Forest",
-  "accuracy": 0.583,
-  "fighters_count": 40
-}
+```bash
+python test_api.py
 ```
 
-### GET `/api/fighters`
-Get list of all available fighters
+## Project Structure
 
-**Response:**
-```json
-{
-  "fighters": [
-    {
-      "name": "Jon Jones",
-      "wins": 27,
-      "losses": 1,
-      "height_cm": 193,
-      "reach_cm": 215,
-      ...
-    }
-  ],
-  "count": 40
-}
+```
+mma-fight-predictor/
+├── scraper.py              # Generates fighter data
+├── train_model.py          # Trains the ML model
+├── api.py                  # Flask REST API
+├── index.html              # React frontend
+├── test_api.py             # API tests
+├── fighters_data.csv       # Fighter stats
+├── fights_data.csv         # Historical fights
+├── fight_predictor_model.pkl    # Trained model
+└── scaler.pkl              # Feature scaler
 ```
 
-### POST `/api/predict`
+## API Endpoints
+
+### `GET /api/fighters`
+Returns list of all fighters
+
+### `GET /api/health`
+Health check
+
+### `POST /api/predict`
 Predict fight outcome
 
 **Request:**
@@ -167,111 +117,63 @@ Predict fight outcome
   },
   "prediction": {
     "winner": "Jon Jones",
-    "confidence": 0.67,
-    "analysis": "Jon Jones is favored with 67.0% probability"
+    "confidence": 0.67
   },
-  "key_factors": [
-    "Fighter 1 has superior win rate",
-    "Fighter 1 has significant reach advantage"
-  ]
+  "key_factors": [...]
 }
 ```
 
-## 🧠 Model Details
+## Model Details
 
-### Features Used
-The model uses 14 features comparing the two fighters:
+**Algorithm:** Random Forest Classifier
 
-**Comparative Features:**
+**Features:** 14 comparative features between fighters
 - Win rate differential
-- Total wins differential
-- Total losses differential
-- Height differential (cm)
-- Reach differential (cm)
-- Striking accuracy differential
-- Takedown accuracy differential
-- Submission average differential
+- Physical advantages (height, reach)
+- Fighting style differences (striking, grappling, submissions)
 
-**Absolute Features:**
-- Fighter 1 total wins
-- Fighter 1 win rate
-- Fighter 1 striking accuracy
-- Fighter 2 total wins
-- Fighter 2 win rate
-- Fighter 2 striking accuracy
+**Performance:**
+- Accuracy: 58.3%
+- Trained on 300 fights
+- Uses 40 real UFC fighter profiles
 
-### Model Performance
-- **Accuracy**: 58.3%
-- **Precision**: 0.63 (Fighter 1 wins), 0.52 (Fighter 2 wins)
-- **Recall**: 0.65 (Fighter 1 wins), 0.50 (Fighter 2 wins)
-
-### Feature Importance (Top 5)
+**Top Predictive Features:**
 1. Win rate differential (9.6%)
 2. Takedown accuracy differential (9.4%)
-3. Total wins differential (8.8%)
-4. Height differential (8.2%)
-5. Reach differential (8.0%)
+3. Wins differential (8.8%)
 
-## 🎓 What I Learned
+## Challenges & Solutions
 
-### Technical Skills
-- Building end-to-end ML pipelines
-- Feature engineering for comparative analysis
-- Model evaluation and interpretation
-- REST API design and implementation
-- Modern React development
+**Data:** UFC doesn't have an easy API, so I built a dataset with real fighter stats and generated synthetic fight data based on those stats to train the model.
 
-### Domain Knowledge
-- Which fighter statistics actually matter in predictions
-- The importance of comparative features vs. absolute values
-- Balancing model complexity with interpretability
+**Features:** Took some trial and error to figure out which stats actually matter. Turns out comparative features (the *difference* between fighters) work way better than absolute values.
 
-### Challenges Overcome
-- **Data Scarcity**: Created synthetic fight data based on real fighter stats
-- **Feature Selection**: Identified which metrics are most predictive
-- **Model Tuning**: Balanced accuracy with interpretability
+**Accuracy:** 58% might not sound amazing, but MMA is unpredictable by nature. Lots of variables the model can't account for (injuries, game plans, mental state, etc.). For a first pass, it's decent.
 
-## 🚀 Future Enhancements
+## What's Next
 
-- [ ] Scrape live UFC Stats data for real-time updates
-- [ ] Add fighter photos and fight history
-- [ ] Implement more advanced models (Neural Networks, XGBoost)
-- [ ] Add fight style matchup analysis (striker vs. grappler)
-- [ ] Track prediction accuracy against actual UFC results
-- [ ] Deploy to cloud (Heroku/AWS/Vercel)
-- [ ] Add user authentication and favorite fighters
-- [ ] Create mobile app version
+Some ideas I might add:
+- Scrape live UFC data instead of using static fighter stats
+- Add more fighters
+- Try different ML models (XGBoost, Neural Networks)
+- Add fight style matchup analysis (striker vs grappler)
+- Track how well predictions match real fight results
+- Deploy it somewhere (Heroku or Vercel)
 
-## 📝 Lessons for Future Projects
+## About
 
-1. **Start Simple**: MVP first, then iterate
-2. **Domain Knowledge Matters**: Understanding MMA made feature selection much easier
-3. **Synthetic Data Works**: When real data is limited, synthetic data can validate your approach
-4. **Full-Stack is Fun**: Combining ML + Backend + Frontend creates a complete product
+**Justin Boyde**
 
-## 👨‍💻 About Me
+Software engineer getting back into tech after training MMA. I've worked at Roll20, CoinCloud, and a few other startups building full-stack apps. This project was a way to stay sharp while combining two things I care about.
 
-**Justin Boyde**  
-Software Engineer | Former MMA Fighter | AI Enthusiast
+- Email: justin.m.boyde@gmail.com
+- GitHub: [@BLCKFIRE26](https://github.com/BLCKFIRE26)
+- LinkedIn: [justin-boyde](https://www.linkedin.com/in/justin-boyde-1a0686143/)
 
-After 5 years in software engineering and 2 years pursuing professional MMA, I'm returning to tech with a renewed passion for AI/ML. This project combines my technical skills with my fighting experience.
+## License
 
-- **Email**: justin.m.boyde@gmail.com
-- **GitHub**: [@BLCKFIRE26](https://github.com/BLCKFIRE26)
-- **LinkedIn**: [justin-boyde](https://www.linkedin.com/in/justin-boyde-1a0686143/)
-
-## 📄 License
-
-MIT License - feel free to use this project for learning or building upon it.
-
-## 🙏 Acknowledgments
-
-- UFC Stats for fighter data inspiration
-- scikit-learn team for amazing ML tools
-- The MMA community for years of excitement
+MIT - do whatever you want with it
 
 ---
 
-**Built with ❤️ and 🥊 by Justin Boyde**
-
-*"Just like in the octagon, data preparation is 80% of the work."*
+Built with Python, React, and way too much time thinking about fight stats 🥊
